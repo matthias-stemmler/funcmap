@@ -2,6 +2,12 @@
 
 ## [Unreleased] - (release date)
 
+### Fixed
+
+- [BREAKING] Implementations of `FuncMap` and `TryFuncMap` for `HashMap<K, V, S>` and `HashSet<T, S>` now preserve the
+  hasher `S` in their `Output` instead of replacing it with the default `RandomState`\
+  *Note:* These implementations now require `S: BuildHasher + Clone`
+
 ## [0.1.9] - 2026-07-30
 
 ### Changed

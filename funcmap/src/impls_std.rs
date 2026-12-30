@@ -7,62 +7,82 @@
 mod hash_map {
     use crate::{FuncMap, TryFuncMap, TypeParam};
 
-    use core::hash::Hash;
+    use core::hash::{BuildHasher, Hash};
     use std::collections::{hash_map, HashMap};
 
     impl<A, B, V, S> FuncMap<A, B, TypeParam<0>> for HashMap<A, V, S>
     where
         B: Eq + Hash,
+        S: BuildHasher + Clone,
     {
-        type Output = HashMap<B, V>;
+        type Output = HashMap<B, V, S>;
 
         fn func_map<F>(self, mut f: F) -> Self::Output
         where
             F: FnMut(A) -> B,
         {
-            self.into_iter().map(|(k, v)| (f(k), v)).collect()
+            let mut output = HashMap::with_capacity_and_hasher(self.len(), self.hasher().clone());
+            output.extend(self.into_iter().map(|(k, v)| (f(k), v)));
+            output
         }
     }
 
     impl<A, B, V, S> TryFuncMap<A, B, TypeParam<0>> for HashMap<A, V, S>
     where
         B: Eq + Hash,
+        S: BuildHasher + Clone,
     {
-        type Output = HashMap<B, V>;
+        type Output = HashMap<B, V, S>;
 
         fn try_func_map<E, F>(self, mut f: F) -> Result<Self::Output, E>
         where
             F: FnMut(A) -> Result<B, E>,
         {
-            self.into_iter().map(|(k, v)| Ok((f(k)?, v))).collect()
+            let mut output = HashMap::with_capacity_and_hasher(self.len(), self.hasher().clone());
+
+            for (k, v) in self {
+                output.insert(f(k)?, v);
+            }
+
+            Ok(output)
         }
     }
 
     impl<K, A, B, S> FuncMap<A, B, TypeParam<1>> for HashMap<K, A, S>
     where
         K: Eq + Hash,
+        S: BuildHasher + Clone,
     {
-        type Output = HashMap<K, B>;
+        type Output = HashMap<K, B, S>;
 
         fn func_map<F>(self, mut f: F) -> Self::Output
         where
             F: FnMut(A) -> B,
         {
-            self.into_iter().map(|(k, v)| (k, f(v))).collect()
+            let mut output = HashMap::with_capacity_and_hasher(self.len(), self.hasher().clone());
+            output.extend(self.into_iter().map(|(k, v)| (k, f(v))));
+            output
         }
     }
 
     impl<K, A, B, S> TryFuncMap<A, B, TypeParam<1>> for HashMap<K, A, S>
     where
         K: Eq + Hash,
+        S: BuildHasher + Clone,
     {
-        type Output = HashMap<K, B>;
+        type Output = HashMap<K, B, S>;
 
         fn try_func_map<E, F>(self, mut f: F) -> Result<Self::Output, E>
         where
             F: FnMut(A) -> Result<B, E>,
         {
-            self.into_iter().map(|(k, v)| Ok((k, f(v)?))).collect()
+            let mut output = HashMap::with_capacity_and_hasher(self.len(), self.hasher().clone());
+
+            for (k, v) in self {
+                output.insert(k, f(v)?);
+            }
+
+            Ok(output)
         }
     }
 
@@ -135,34 +155,44 @@ mod hash_map {
 mod hash_set {
     use crate::{FuncMap, TryFuncMap};
 
-    use core::hash::Hash;
+    use core::hash::{BuildHasher, Hash};
     use std::collections::{hash_set, HashSet};
 
     impl<A, B, S> FuncMap<A, B> for HashSet<A, S>
     where
         B: Eq + Hash,
+        S: BuildHasher + Clone,
     {
-        type Output = HashSet<B>;
+        type Output = HashSet<B, S>;
 
         fn func_map<F>(self, f: F) -> Self::Output
         where
             F: FnMut(A) -> B,
         {
-            self.into_iter().map(f).collect()
+            let mut output = HashSet::with_capacity_and_hasher(self.len(), self.hasher().clone());
+            output.extend(self.into_iter().map(f));
+            output
         }
     }
 
     impl<A, B, S> TryFuncMap<A, B> for HashSet<A, S>
     where
         B: Eq + Hash,
+        S: BuildHasher + Clone,
     {
-        type Output = HashSet<B>;
+        type Output = HashSet<B, S>;
 
-        fn try_func_map<E, F>(self, f: F) -> Result<Self::Output, E>
+        fn try_func_map<E, F>(self, mut f: F) -> Result<Self::Output, E>
         where
             F: FnMut(A) -> Result<B, E>,
         {
-            self.into_iter().map(f).collect()
+            let mut output = HashSet::with_capacity_and_hasher(self.len(), self.hasher().clone());
+
+            for value in self {
+                output.insert(f(value)?);
+            }
+
+            Ok(output)
         }
     }
 
