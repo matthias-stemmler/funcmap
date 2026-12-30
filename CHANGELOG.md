@@ -2,6 +2,8 @@
 
 ## [Unreleased] - (release date)
 
+## [0.2.0] - 2026-12-30
+
 ### Fixed
 
 - [BREAKING] Implementations of `FuncMap` and `TryFuncMap` for `HashMap<K, V, S>` and `HashSet<T, S>` now preserve the
@@ -73,7 +75,8 @@
 Initial version
 
 <!-- next-url -->
-[Unreleased]: https://github.com/matthias-stemmler/funcmap/compare/v0.1.9...HEAD
+[Unreleased]: https://github.com/matthias-stemmler/funcmap/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/matthias-stemmler/funcmap/compare/v0.1.9...v0.2.0
 [0.1.9]: https://github.com/matthias-stemmler/funcmap/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/matthias-stemmler/funcmap/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/matthias-stemmler/funcmap/compare/v0.1.6...v0.1.7
